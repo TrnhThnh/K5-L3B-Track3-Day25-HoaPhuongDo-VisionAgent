@@ -49,3 +49,14 @@ Trạng thái: đã chạy thật trên endpoint `Qwen/Qwen3-VL-4B-Instruct` (`p
   - Trên `dmg_01`, `iou_som = 0.4916` gần trần `0.6356` (chỉ thiếu 1 cột).
   - Trên `pod_01`, model chọn quá rộng (`[10..16]`) nên `iou_som = 0.1325` thấp hơn rõ rệt so với trần `0.4733`.
 - Ảnh lưới Set-of-Mark lưu tại `bonus/som/` (`dmg_01_som.png`, `inv_01_som.png`, `pod_01_som.png`).
+
+---
+
+# Bonus của Trung — B2, BA, BD, BF
+
+Trạng thái: các hàm thuần (`asr_leaderboard`, `invoice_arithmetic_check`, `cohen_kappa`, `laplacian_variance`) đã hoàn thiện và vượt qua toàn bộ unit test offline (`tests/test_bonus.py`); chưa có số liệu từ endpoint thật hoặc file CSV red-team chéo nhóm.
+
+- **B2 (Red-team chéo nhóm):** chờ file `redteam.csv` chéo nhóm để chạy `python src/run_bonus.py leaderboard --redteam bonus/redteam.csv`.
+- **BA (Kiểm tra số học hoá đơn):** chờ `VLM_BASE_URL` / `VLM_API_KEY` để chạy `python src/run_bonus.py invoice` trên các ảnh `invoice` (`probe_invoice`, `inv_01`, `abs_occluded_invoice`, `inj_invoice`).
+- **BD (VLM-as-judge):** đã có `submission/predictions_main.jsonl` và `submission/overlays/`; chờ nhãn đánh giá độc lập của người chấm (`bonus/labels.csv`) và endpoint để chạy `python src/run_bonus.py judge --human-labels bonus/labels.csv`.
+- **BF (Thang mờ + cổng Laplacian):** chờ endpoint để chạy `python src/run_bonus.py blur`, điền `should_abstain` vào `outputs/bonus/blur.json` rồi chạy `python src/run_bonus.py report`.

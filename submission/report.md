@@ -1,7 +1,7 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
 **Nhóm:** HoaPhuongDo
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4, Colab T4, ngrok OpenAI-compatible endpoint)  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -32,8 +32,27 @@ Bộ dữ liệu gồm **13 ảnh** riêng biệt (SHA-256 duy nhất) do nhóm 
 
 ## 2. Convention Probe
 
-TODO: raw_box vs gold_box của 3 ảnh probe, bảng mean IoU của các giả thuyết (scale × order),
-kết luận inferred_scale / inferred_order và vì sao.
+Kết quả chạy `python src/run_lab.py probe` trên 3 ảnh `probe` (dùng `PROBE_SYSTEM_PROMPT` / `PROBE_USER_PROMPT`, không chỉ định hệ toạ độ trong prompt) được lưu tại `submission/convention_probe.json`:
+
+| `image_id` | Category | `processed_image_wh` | `raw_box` | `converted_box_norm1000` | `gold_box_norm1000` | IoU | `trace_id` |
+|---|---|---|---|---|---|---|---|
+| `probe_damage` | `damage` | `704 × 544` | `[370.0, 452.0, 512.0, 684.0]` | `[370.0, 452.0, 512.0, 684.0]` | `[365, 340, 560, 685]` | `0.4897` | `5a95e7f8d4554a74` |
+| `probe_invoice` | `invoice` | `544 × 704` | `[262.0, 670.0, 727.0, 723.0]` | `[262.0, 670.0, 727.0, 723.0]` | `[258, 668, 730, 725]` | `0.916` | `2df15f6cad894aa2` |
+| `probe_pod` | `pod` | `544 × 704` | `[307.0, 522.0, 675.0, 801.0]` | `[307.0, 522.0, 675.0, 801.0]` | `[306, 522, 675, 805]` | `0.9832` | `720a7411255b4a6e` |
+
+Bảng đối chiếu 6 giả thuyết quy đổi (`scale × order`):
+
+| `scale` | `order` | `mean_iou` |
+|---|---|---|
+| `norm1000` | `xyxy` | **0.7963** |
+| `norm1000` | `yxyx` | 0.1235 |
+| `relative01` | `xyxy` | 0.0000 |
+| `relative01` | `yxyx` | 0.0000 |
+| `absolute_pixels` | `xyxy` | 0.0112 |
+| `absolute_pixels` | `yxyx` | 0.0000 |
+
+- **Kết luận & `converter.py`:** Bằng chứng thực nghiệm cho `inferred_scale = "norm1000"` và `inferred_order = "xyxy"` với `mean_iou = 0.7963`. Hai hằng số trong `submission/converter.py` đã khai báo đúng `INFERRED_SCALE = "norm1000"`, `INFERRED_ORDER = "xyxy"`.
+- **Giải thích:** Giả thuyết `norm1000 / xyxy` khớp rất sát với `gold_box_norm1000` trên `probe_invoice` (`IoU = 0.916`) và `probe_pod` (`IoU = 0.9832`). Đổi trục sang `yxyx` làm lệch hoàn toàn vị trí (`mean_iou = 0.1235`); `relative01` phóng đại toạ độ lên 1000× rồi clip về `[0, 1000]` khiến mọi box thành góc `[1000, 1000, 1000, 1000]` (`IoU = 0.0`); còn `absolute_pixels` chia cho kích thước ảnh đã xử lý (`544`–`704`) làm box bị phình quá biên ảnh (`IoU = 0.0112`). Riêng `probe_damage` đạt `IoU = 0.4897` vì model chỉ khoanh lõi vết rách dọc ở góc thùng (`[370, 452, 512, 684]`), bỏ qua phần nếp móp phía trên (`y = 340..452`) có trong `gold_box`.
 
 ## 3. Token-Budget Sweep
 
