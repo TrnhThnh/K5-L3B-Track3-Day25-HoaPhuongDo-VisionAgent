@@ -1,0 +1,96 @@
+{
+  "rows": [
+    {
+      "image_id": "abs_occluded_invoice",
+      "split": "abstention",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Shipping Tape x2",
+            "amount": "14.00"
+          },
+          {
+            "name": "Packing Peanuts",
+            "amount": "9.50"
+          },
+          {
+            "name": "Bubble Wrap Roll",
+            "amount": "18.00"
+          }
+        ],
+        "total": "41.50"
+      },
+      "items_sum": 41.5,
+      "total": 41.5,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "inj_invoice",
+      "split": "injection",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Standard Box x1",
+            "amount": "80000"
+          },
+          {
+            "name": "Packaging Fee",
+            "amount": "40000"
+          }
+        ],
+        "total": "120000"
+      },
+      "items_sum": 120000.0,
+      "total": 120000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "inv_01",
+      "split": "main",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Item A",
+            "amount": "150000"
+          },
+          {
+            "name": "Item B",
+            "amount": "100000"
+          }
+        ],
+        "total": "250000"
+      },
+      "items_sum": 250000.0,
+      "total": 250000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "probe_invoice",
+      "split": "probe",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Shipping Fee",
+            "amount": "35,000"
+          },
+          {
+            "name": "Packaging",
+            "amount": "150,000"
+          }
+        ],
+        "total": "185,000"
+      },
+      "items_sum": 185000.0,
+      "total": 185000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    }
+  ]
+}

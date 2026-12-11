@@ -154,7 +154,10 @@ def crop_norm1000(image: Image.Image, bbox_2d, min_side: int = 32) -> Image.Imag
     - phóng to bằng BICUBIC giữ tỉ lệ khi cạnh ngắn < 448 px.
     """
     w, h = image.size
-    x1, y1, x2, y2 = (max(0.0, min(1000.0, float(v))) for v in bbox_2d)
+    coordinates = [float(v) for v in bbox_2d]
+    if not all(math.isfinite(v) for v in coordinates):
+        raise ValueError("bbox_2d coordinates must be finite")
+    x1, y1, x2, y2 = (max(0.0, min(1000.0, v)) for v in coordinates)
     if x1 > x2:
         x1, x2 = x2, x1
     if y1 > y2:

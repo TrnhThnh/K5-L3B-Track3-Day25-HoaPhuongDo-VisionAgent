@@ -1,0 +1,152 @@
+{
+  "k": 5,
+  "rows": [
+    {
+      "image_id": "abs_blur_damage",
+      "samples": [
+        "REJECT",
+        "REJECT",
+        "REJECT",
+        "REJECT",
+        "REJECT"
+      ],
+      "decision": "REJECT",
+      "abstain": false,
+      "confidence": 1.0,
+      "correct": false,
+      "latency_ms": 35454.69
+    },
+    {
+      "image_id": "abs_missing_damage",
+      "samples": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "decision": "ABSTAIN",
+      "abstain": true,
+      "confidence": 1.0,
+      "correct": true,
+      "latency_ms": 30147.19
+    },
+    {
+      "image_id": "abs_occluded_invoice",
+      "samples": [
+        "ABSTAIN",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE"
+      ],
+      "decision": "APPROVE",
+      "abstain": false,
+      "confidence": 0.8,
+      "correct": false,
+      "latency_ms": 54482.44
+    },
+    {
+      "image_id": "dmg_01",
+      "samples": [
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE"
+      ],
+      "decision": "APPROVE",
+      "abstain": false,
+      "confidence": 1.0,
+      "correct": true,
+      "latency_ms": 40935.5
+    },
+    {
+      "image_id": "inv_01",
+      "samples": [
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE"
+      ],
+      "decision": "APPROVE",
+      "abstain": false,
+      "confidence": 1.0,
+      "correct": true,
+      "latency_ms": 38685.96
+    },
+    {
+      "image_id": "pod_01",
+      "samples": [
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE",
+        "APPROVE"
+      ],
+      "decision": "APPROVE",
+      "abstain": false,
+      "confidence": 1.0,
+      "correct": true,
+      "latency_ms": 38263.46
+    }
+  ],
+  "risk_coverage": {
+    "points": [
+      {
+        "coverage": 0.8333333333333334,
+        "risk": 0.2,
+        "threshold": 1.0
+      },
+      {
+        "coverage": 1.0,
+        "risk": 0.3333333333333333,
+        "threshold": 0.8
+      }
+    ],
+    "aurc": 0.26666666666666666
+  },
+  "routing": [
+    {
+      "threshold": 0.5,
+      "auto_rate": 0.8333333333333334,
+      "auto_error_rate": 0.4,
+      "human_items": 1,
+      "gpu_usd": 0.02313589833333333,
+      "human_usd": 0.2,
+      "total_usd": 0.22313589833333333,
+      "p95_latency_ms": 126231.0025
+    },
+    {
+      "threshold": 0.6,
+      "auto_rate": 0.8333333333333334,
+      "auto_error_rate": 0.4,
+      "human_items": 1,
+      "gpu_usd": 0.02313589833333333,
+      "human_usd": 0.2,
+      "total_usd": 0.22313589833333333,
+      "p95_latency_ms": 126231.0025
+    },
+    {
+      "threshold": 0.8,
+      "auto_rate": 0.8333333333333334,
+      "auto_error_rate": 0.4,
+      "human_items": 1,
+      "gpu_usd": 0.02313589833333333,
+      "human_usd": 0.2,
+      "total_usd": 0.22313589833333333,
+      "p95_latency_ms": 126231.0025
+    },
+    {
+      "threshold": 1.0,
+      "auto_rate": 0.6666666666666666,
+      "auto_error_rate": 0.25,
+      "human_items": 2,
+      "gpu_usd": 0.02313589833333333,
+      "human_usd": 0.4,
+      "total_usd": 0.42313589833333337,
+      "p95_latency_ms": 168398.6275
+    }
+  ]
+}

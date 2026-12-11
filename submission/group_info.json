@@ -2,18 +2,18 @@
   "group_name": "HoaPhuongDo",
   "members": [
     {
-      "name": "Chiến",
-      "student_id": "TODO",
+      "name": "Dương Minh Chiến",
+      "student_id": "2A202603921",
       "role": "Core Pipeline & Grounding Lead"
     },
     {
-      "name": "Trung",
-      "student_id": "TODO",
+      "name": "Trần Đức Trung",
+      "student_id": "2A202603938",
       "role": "Data & Probe Lead"
     },
     {
-      "name": "Thịnh",
-      "student_id": "TODO",
+      "name": "Trịnh Hưng Thịnh",
+      "student_id": "2A202603907",
       "role": "Infra, Sweep & Stress Lead"
     }
   ]

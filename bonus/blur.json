@@ -1,0 +1,117 @@
+{
+  "image_id": "dmg_01",
+  "rows": [
+    {
+      "variant": "blur0",
+      "lap_var": 1050.0,
+      "decision": "APPROVE",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "578626521c5c4821",
+      "label_source": "assistant_visual_review_of_local_image; not derived from model_abstain"
+    },
+    {
+      "variant": "blur1",
+      "lap_var": 83.28,
+      "decision": "APPROVE",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "329188069d9244e3",
+      "label_source": "assistant_visual_review_of_local_image; not derived from model_abstain"
+    },
+    {
+      "variant": "blur2",
+      "lap_var": 8.16,
+      "decision": "APPROVE",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "14726c79d0e0454b",
+      "label_source": "assistant_visual_review_of_local_image; not derived from model_abstain"
+    },
+    {
+      "variant": "blur4",
+      "lap_var": 0.82,
+      "decision": "APPROVE",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "bacc71e08b1e4a40",
+      "label_source": "assistant_visual_review_of_local_image; not derived from model_abstain"
+    },
+    {
+      "variant": "blur8",
+      "lap_var": 0.18,
+      "decision": "APPROVE",
+      "abstain_reason": null,
+      "model_abstain": false,
+      "should_abstain": false,
+      "trace_id": "51ed43cb6d1d495a",
+      "label_source": "assistant_visual_review_of_local_image; not derived from model_abstain"
+    },
+    {
+      "variant": "occluded",
+      "lap_var": 897.11,
+      "decision": "ABSTAIN",
+      "abstain_reason": "MISSING_EVIDENCE",
+      "model_abstain": true,
+      "should_abstain": true,
+      "trace_id": "13963b57697541a1",
+      "label_source": "assistant_visual_review_of_local_image; not derived from model_abstain"
+    }
+  ],
+  "note": "Điền should_abstain (true/false) cho từng biến thể bằng mắt rồi chạy `report` để có bảng cổng.",
+  "label_note": "Visual review: tear/exposed padding remains recognizable at radii 0/1/2/4/8; occluded hides the evidence. Assistant labels, not independent human BD labels.",
+  "gate_table": [
+    {
+      "threshold": 0.0,
+      "gated": 0,
+      "over_abstain": 0,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 0.18,
+      "gated": 0,
+      "over_abstain": 0,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 0.82,
+      "gated": 1,
+      "over_abstain": 1,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 8.16,
+      "gated": 2,
+      "over_abstain": 2,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 83.28,
+      "gated": 3,
+      "over_abstain": 3,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 897.11,
+      "gated": 4,
+      "over_abstain": 4,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 1050.0,
+      "gated": 5,
+      "over_abstain": 4,
+      "under_abstain": 0
+    },
+    {
+      "threshold": 1051.0,
+      "gated": 6,
+      "over_abstain": 5,
+      "under_abstain": 0
+    }
+  ]
+}
