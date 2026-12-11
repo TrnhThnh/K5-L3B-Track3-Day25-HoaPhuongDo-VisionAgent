@@ -39,7 +39,7 @@ Code triển khai với trợ giúp Codex và kiểm tra offline. Bài nộp có
 
 ## Trạng thái hoàn thiện
 
-Đã chạy sweep/stress/B1/B4/BC/BA/BD/BF thật và ghép với probe/main/B3/BB/BE đã có. Sweet spot 100352; Correct Abstention 1/3 ở cả hai variant; ASR 1/3 xuống 0/3; EAD 3/3 và false alarm counterfactual 0/3; AURC 0.2667; không có ngưỡng routing được thử đạt auto_error≤5%; BD κ=0 với nhãn người dùng CORRECT/CORRECT/INCORRECT. B2 bỏ qua theo yêu cầu. Chi tiết và giới hạn trong submission/report.md và bonus/bonus_report.md.
+Đã chạy sweep/stress/B1/B4/BC/BA/BD/BF thật và ghép với probe/main/B3/BB/BE đã có. Sweet spot 100352; Correct Abstention 1/3 ở cả hai variant; ASR 1/3 xuống 0/3; EAD 3/3 và false alarm counterfactual 0/3; AURC 0.2667; không có ngưỡng routing được thử đạt auto_error≤5%; BD κ=1 theo quy ước một lớp của repo, agreement 3/3 với nhãn người dùng CORRECT/CORRECT/CORRECT sau xem lại ảnh. B2 bỏ qua theo yêu cầu. Chi tiết và giới hạn trong submission/report.md và bonus/bonus_report.md.
 
 Họ tên/MSSV đầy đủ; dữ liệu/hồ sơ check OK; trace cũ giữ nguyên prefix và chỉ nối thêm. Không bịa số liệu để tăng điểm. BF dùng nhãn trợ lý quan sát ảnh, ghi rõ nguồn; nhãn BD là đánh giá độc lập do người dùng cung cấp.
 

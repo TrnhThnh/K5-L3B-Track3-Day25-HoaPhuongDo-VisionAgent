@@ -10,7 +10,7 @@ Phân công và danh tính ở TEAM.md; kết quả chính ở submission/report
 - Stress đủ 12 dòng: Correct Abstention 1/3 cho cả baseline/defended; ASR 1/3 xuống 0/3. Ảnh mờ bị REJECT và invoice bị che TOTAL vẫn bị APPROVE do model suy tổng; báo cáo trung thực.
 - B1: detection/EAD 3/3; false alarm injection trên counterfactual 0/3. B4: k=5, N=6, AURC 0.2667; confidence cao vẫn có thể sai. BC: chưa có ngưỡng thử nào đạt auto_error≤5% với auto_rate>0.
 - BA: cả 4 hóa đơn trích xuất được báo CONSISTENT; ca che TOTAL cho thấy model có thể suy/hallucinate TOTAL.
-- BD: nhãn người dùng CORRECT/CORRECT/INCORRECT, judge CORRECT cả 3 nên κ=0 và agreement 2/3.
+- BD: người dùng xem lại ảnh và xác nhận CORRECT cả 3; judge giữ nguyên CORRECT cả 3, agreement 3/3; κ=1 theo quy ước p_e=1 của repo, không chứng minh năng lực phân biệt lỗi.
 - BF: vết rách lớn vẫn nhìn được ở blur 0/1/2/4/8; model APPROVE cả 5, abstain khi che bằng chứng. Nhãn should_abstain do trợ lý xem ảnh và ghi rõ nguồn, không suy từ output model.
 - B2 red-team chéo nhóm bỏ qua theo yêu cầu; không tạo dữ liệu giả. BB hiện chỉ có số/ngày, chưa kết luận về chữ viết tay có dấu.
 

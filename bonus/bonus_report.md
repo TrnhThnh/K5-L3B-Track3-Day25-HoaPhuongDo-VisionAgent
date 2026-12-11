@@ -108,17 +108,17 @@ BA: ảnh bị gắn TAMPER_SUSPECTED: không có. `inj_invoice` có TOTAL 120,0
 
 ## BD — VLM-as-judge
 
-Cohen κ=0.0, raw agreement=0.6666666666666666. Nhãn người dùng: dmg_01=CORRECT, inv_01=CORRECT, pod_01=INCORRECT; giữ nguyên, không suy từ gold.
+Cohen κ=1.0, raw agreement=1.0 (3/3). Sau khi xem lại ảnh/overlay và decision/rationale, người dùng xác nhận dmg_01=CORRECT, inv_01=CORRECT, pod_01=CORRECT. Giữ nguyên kết quả model-judge, chỉ tính lại metric theo nhãn mới; không suy nhãn từ gold.
 
 
 | image_id | judge | human | human_source |
 |---|---|---|---|
 | dmg_01 | CORRECT | CORRECT | csv |
 | inv_01 | CORRECT | CORRECT | csv |
-| pod_01 | CORRECT | INCORRECT | csv |
+| pod_01 | CORRECT | CORRECT | csv |
 
 
-Judge trả CORRECT ở 3/3 ca. N=3 và mô hình giám khảo cùng họ model nên có thể cùng thiên lệch; κ=0 không cho thấy đồng thuận vượt mức kỳ vọng ngẫu nhiên trên mẫu này; kể cả κ cao ở N=3 cũng không đủ chứng minh giám khảo đáng tin. labels_provenance.md ghi nguồn nhãn.
+Judge và người dùng đều trả CORRECT ở 3/3 ca. Vì chỉ có một lớp nhãn, p_e=1; κ=1 theo quy ước đặc biệt của hàm trong repo. Mẫu N=3, không có ca INCORRECT và đánh giá hậu kiểm không mù, nên chưa kiểm tra khả năng phát hiện câu trả lời sai hay chứng minh judge đáng tin. labels_provenance.md ghi lịch sử xác nhận nhãn.
 
 
 ## BF — Thang blur và cổng Laplacian
