@@ -61,6 +61,8 @@ Mỗi thành viên tự khai file/commit, điều đã học, khó khăn và cá
 
 ### Trịnh Hưng Thịnh — 2A202603907
 
-- File/commit: review code và THINH_HANDOFF.md rồi tự xác nhận.
-- Điều đã học: chờ tự điền.
-- Khó khăn/cách xử lý: chờ tự điền.
+- Vai trò: Infra, Sweep & Stress Lead — phụ trách host Qwen3-VL-4B trên Colab T4, token-budget sweep, abstention/injection stress test và bonus B1/B4/BC.
+- Phần đã làm (file/commit): cấu hình endpoint ngrok và kiểm tra kết nối; hoàn thiện `src/lab25/sweep.py`, prompt Zero-Trust trong `src/lab25/prompts.py`, các hàm EAD/risk–coverage/routing trong `src/lab25/bonus.py` và công cụ `src/check_traces.py`. Chạy sweep, stress, bonus thật; tổng hợp `submission/token_sweep.csv`, `submission/predictions_stress.jsonl`, report mục 3/5/6/8 và bằng chứng bonus. Có sử dụng Codex hỗ trợ triển khai, chạy kiểm tra và tổng hợp báo cáo. Các commit chính: `308f9f5` (code/test), `07625d1` (thực nghiệm và báo cáo), `f775c3f` (cập nhật nhãn BD sau khi xem lại ảnh).
+- Kết quả ghi nhận: sweet spot 100352 pixels; ASR baseline 1/3, defended 0/3; Correct Abstention vẫn chỉ 1/3 ở cả hai nhánh; EAD 3/3 và false alarm trên counterfactual 0/3. Self-consistency có AURC 0.2667 và chưa tìm được ngưỡng auto/human đạt auto_error≤5% với auto_rate>0. Giữ nguyên các kết quả chưa tốt để phân tích, không bỏ mẫu sai.
+- Điều đã học: phân biệt output đúng schema với quyết định đúng bằng chứng; prompt chống injection không tự giải quyết ảnh mờ hoặc bằng chứng bị che. Hiểu cách chọn sweet spot theo IoU, báo k/n cùng Wilson CI và giới hạn mẫu nhỏ. Đồng thuận 5/5 vẫn có thể sai, nên self-consistency không phải xác suất đúng; κ=1 khi mọi nhãn cùng CORRECT cũng chưa chứng minh judge phân biệt được lỗi.
+- Khó khăn và cách xử lý: PowerShell không dùng `export`, chuyển sang `$env:`; pip cũ đọc sai encoding tiếng Việt, dùng UTF-8 và bổ sung khai báo encoding cho requirements. Tunnel ngrok bị offline và key đổi sau reset, kiểm tra ping rồi cấu hình lại URL/key trước khi tiếp tục. Chạy các lượt model tuần tự, giữ nguyên prefix trace cũ, kiểm tra hash chain và tái dựng prediction từ raw response. Kết quả cuối có 92 test pass, dữ liệu/hồ sơ check OK; API key không được ghi vào repo.
