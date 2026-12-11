@@ -55,9 +55,10 @@ Mỗi thành viên tự khai file/commit, điều đã học, khó khăn và cá
 
 ### Trần Đức Trung — 2A202603938
 
-- File/commit: chờ tự xác nhận.
-- Điều đã học: chờ tự điền.
-- Khó khăn/cách xử lý: chờ tự điền.
+- Vai trò: Data & Probe Lead — phụ trách Bước 1 (dữ liệu BYOD, xoá EXIF/PII, gán nhãn `gold.jsonl`), `geometry.py`, Bước 3 (`probe.py`, kiểm chứng `converter.py`), report mục 1–2 và phần code/đối chiếu bonus B2/BA/BD/BF.
+- Phần đã làm (file / commit): `4006919` (`src/lab25/geometry.py` — `iou`, `box_errors`, `prediction_errors`, `wilson_ci`; `src/lab25/probe.py` — `convert_with`, `infer_convention`; `src/lab25/bonus.py` — `asr_leaderboard`, `invoice_arithmetic_check`, `cohen_kappa`, `laplacian_variance`; gán nhãn đủ 13 ảnh vào `submission/gold.jsonl`), `ac42aaf` (bổ sung `note_box_norm1000` cho 3 ảnh injection trong `bonus/bonus_gold.jsonl` và viết `submission/report.md` mục 1), `fed52c7` (viết `submission/report.md` mục 2 đối chiếu `convention_probe.json` và cập nhật `bonus/bonus_report.md`). Ngoài ra trực tiếp rà soát ảnh/overlay `main` (`dmg_01`, `inv_01`, `pod_01`) để xác nhận nhãn đánh giá `CORRECT` cho BD.
+- Điều đã hiểu được: Hiểu rõ quy trình chuẩn hoá dữ liệu ảnh trước khi gán nhãn (xoá EXIF orientation và metadata/PII bằng `prepare_images.py` để model và gold box nhìn cùng một ảnh), cách dùng `probe` đo 6 giả thuyết `scale × order` thay vì đoán quy ước toạ độ của VLM, ý nghĩa của khoảng tin cậy Wilson khi cỡ mẫu nhỏ (`N=3`), cũng như giới hạn của `cohen_kappa` khi mọi nhãn rơi vào một lớp (`p_e = 1`) và rủi ro hallucination khi model tự suy `TOTAL` ở ca bị che hoặc mờ.
+- Khó khăn và cách xử lý: Khi nhiều thành viên làm song song trên cùng nhánh `main`, việc gộp code dễ phát sinh xung đột ở `geometry.py` và `bonus_gold.jsonl`; đã khắc phục bằng cách `git pull --rebase`, đối chiếu từng thay đổi để giữ đủ phần việc của cả nhóm và chạy lại toàn bộ unit test + `run_lab.py check` trước khi đẩy lên GitHub. Với các gold box có vùng mảnh (như dòng `TOTAL` trên hoá đơn), đã đo toạ độ theo lưới 0–1000 và vẽ kiểm tra trực quan để đảm bảo tỉ lệ diện tích nằm gọn trong `(0.002, 0.90)` và không cắt mất ký tự.
 
 ### Trịnh Hưng Thịnh — 2A202603907
 
