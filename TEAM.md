@@ -49,9 +49,9 @@ Mỗi thành viên tự khai file/commit, điều đã học, khó khăn và cá
 
 ### Dương Minh Chiến — 2A202603921
 
-- File/commit: chờ tự xác nhận.
-- Điều đã học: chờ tự điền.
-- Khó khăn/cách xử lý: chờ tự điền.
+- File/commit: `38098dd` (13 ảnh BYOD không PII trong `submission/images/`), `c21ddee` (`src/lab25/overlay.py`, `src/lab25/bonus.py` B3/BB/BE, `tests/test_chien_current.py`, `bonus/bonus_gold.jsonl`), `606ea23` (`submission/converter.py`, `submission/convention_probe.json`, `submission/predictions_main.jsonl`, `submission/overlays/*.png`, `submission/report.md` mục 4 & 7, `bonus/{zoom.json, som.json, zoom/, som/, bonus_report.md}`).
+- Điều đã học: Cách chuẩn hoá bounding box 0–1000 (`xyxy`), ép nhất quán đầu ra VLM bằng `enforce_consistency`, vẽ overlay đối chiếu gold/pred, đánh giá grounding bằng Set-of-Mark so với trần lưới `iou_oracle_grid`, và cơ chế vòng lặp tool zoom-in cho chữ viết tay.
+- Khó khăn/cách xử lý: Khi chạy bonus B3 (`use_zoom=True`), Qwen3-VL-4B bị lặp gọi `image_zoom_in_tool` cả 3 lượt dẫn tới `answer=null` và tăng latency ~4–5×; đã kiểm tra `bonus_traces.jsonl` để phân tích trung thực nguyên nhân (thiếu lịch sử lượt trước / không ép dừng tool ở lượt cuối) thay vì sửa tay kết quả. Với BE trên `inv_01`, đối chiếu thêm `iou_oracle_grid = 0.1461` để thấy giới hạn do lưới 4×4 thô chứ không phải model khoanh sai.
 
 ### Trần Đức Trung — 2A202603938
 
