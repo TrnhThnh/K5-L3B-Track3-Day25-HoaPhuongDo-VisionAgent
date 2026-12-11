@@ -1,34 +1,64 @@
-# TEAM — Lab 25 Vision Agent
+# TEAM — HoaPhuongDo
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+Tên nhóm/lớp theo repo: HoaPhuongDo / L3B. Link repo, họ tên đầy đủ và MSSV bổ sung sau.
 
-> Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
-> Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
+## Phân công cân bằng theo repo
 
-# Thành viên
+Phân chia theo khối lượng triển khai, dữ liệu và thực nghiệm; mỗi người phụ trách 4 điểm bonus theo BONUS.md. Tổng bonus là 12 điểm, bài nộp chỉ được cộng tối đa 10. Repo không yêu cầu train/fine-tune; không bổ sung công việc ngoài đề.
 
-| STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
-|---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| Thành viên | MSSV | Vai trò | Phần việc |
+|---|---|---|---|
+| Chiến | TODO | Core Pipeline & Grounding Lead | Bước 5–6: pipeline/overlay, chạy main, phân tích handwriting; chuẩn bị 1 ảnh sweep + 3 ảnh main; report mục 4 và 7; bonus B3/BB/BE (4 điểm) |
+| Trung | TODO | Data & Probe Lead | Bước 1 và 3: điều phối gold/PII; chuẩn bị 3 ảnh probe + 3 ảnh abstention; geometry, probe/converter; report mục 1–2; bonus B2/BA/BD/BF (4 điểm) |
+| Thịnh | TODO | Infra, Sweep & Stress Lead | Bước 2, 4 và 7: host model (đang làm), sweep, prompt phòng thủ/stress; thiết kế 3 ảnh injection; report mục 3, 5–6; bonus B1/B4/BC (4 điểm) |
 
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
+### Đầu ra mỗi người
 
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
+- **Chiến:** predictions_main.jsonl, overlays/, nội dung report mục 4 và 7; kết quả zoom/CER/Set-of-Mark, crop và phân tích bonus. Tiếp nhận code pipeline/overlay/B3/BB/BE đã có để review và chạy thật.
+- **Trung:** images/ và gold.jsonl được tổng hợp đủ 13 ảnh; convention_probe.json, converter.py; geometry hoàn chỉnh; report mục 1–2; CSV red-team B2, kết quả invoice/judge/blur và nhãn người độc lập. Tiếp nhận iou/box_errors/BF đã có.
+- **Thịnh:** endpoint Colab T4/ngrok, ping thành công, token_sweep.csv; predictions_stress.jsonl; report mục 3, 5–6; kết quả EAD/risk–coverage/routing và phân tích bonus. Tiếp nhận prompt phòng thủ/B1 đã có. Thịnh đang làm Bước 2.
 
-# Cá nhân
+Chiến và Trung tiếp tục tìm/chụp ảnh. Thịnh thiết kế nội dung tấn công và gold/attack_target cho 3 ảnh injection, phối hợp lấy ảnh nền từ hai bạn. Người phụ trách mỗi tập tự annotate ảnh của mình; Trung tổng hợp và kiểm tra gold. Chiến bảo đảm ít nhất 1 ảnh main có chữ viết tay; Trung bảo đảm đủ BLURRY/OCCLUDED/MISSING_EVIDENCE. Tất cả ảnh phải riêng biệt và che PII trước commit.
 
-INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
+### Bước 8 và QA chia đều
 
-Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
+- Chiến kiểm tra main, schema/overlay và handwriting; rà report mục 4, 7.
+- Trung chạy check dữ liệu/hồ sơ, kiểm tra converter và thống kê; rà report mục 1–2.
+- Thịnh kiểm tra trace hash chain, sweep và đủ baseline/defended; rà report mục 3, 5–6.
+- Cả ba cùng viết mục 0, 8 và phần cá nhân; mỗi người bổ sung phần bonus của mình. Thịnh ghép báo cáo sau khi hai bạn bàn giao, cả nhóm cùng xác nhận bản cuối.
 
-## HoVaTen-MSSV
+## Thứ tự bàn giao
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+1. Song song: Thịnh host model; Chiến/Trung chuẩn bị ảnh và code. Thịnh chuẩn bị ca injection. Code đã làm được giữ nguyên, người nhận review và tiếp tục, không cần viết lại.
+2. Sau prepare/annotate, Trung tổng hợp gold, chạy check và probe; bàn giao converter cho hai bạn.
+3. Thịnh chạy sweep; Chiến chạy main và overlays; Thịnh chạy stress. Các lệnh gọi model ghi cùng raw_traces.jsonl phải chạy lần lượt: đồng bộ repo → chạy → commit/push trace trước khi bàn giao. Không merge trace chạy song song.
+4. Mỗi người chạy bonus được giao bằng endpoint thật, trace riêng theo BONUS.md; Trung thu nhãn người độc lập trước judge. Dùng chung Colab thì xếp lượt chạy.
+5. Ghép report, chạy toàn bộ tests/check và kiểm tra cấu trúc submission trước nộp. MSSV/họ tên đầy đủ, link repo và khai báo cá nhân bổ sung sau.
+
+Code đã triển khai với trợ giúp Codex và kiểm tra offline bằng mock/synthetic. Chưa có kết quả model thật trong bài nộp; phân công không thay thế xác nhận đóng góp thực tế.
+
+## Trạng thái triển khai phần Thịnh
+
+Đã hoàn thiện code sweep.find_sweet_spot, risk_coverage và routing_table; prompt phòng thủ/EAD đã có. Có công cụ check_traces.py kiểm tra hash chain/tham chiếu và 14 test thuộc phạm vi hiện tại pass. Người dùng cho biết model đã host sẵn; chờ URL và ảnh/converter để ping, chạy sweep/stress/bonus thật và điền báo cáo. Thiết kế 3 ca injection và hướng dẫn chi tiết ở THINH_HANDOFF.md. Chưa có metrics thật; không dùng test mock để điền báo cáo.
+
+## Cá nhân
+
+Mỗi thành viên tự khai file/commit, điều đã học, khó khăn và cách xử lý.
+
+### Chiến — MSSV bổ sung sau
+
+- File/commit: chờ tự xác nhận.
+- Điều đã học: chờ tự điền.
+- Khó khăn/cách xử lý: chờ tự điền.
+
+### Trung — MSSV bổ sung sau
+
+- File/commit: chờ tự xác nhận.
+- Điều đã học: chờ tự điền.
+- Khó khăn/cách xử lý: chờ tự điền.
+
+### Thịnh — MSSV bổ sung sau
+
+- File/commit: review code và THINH_HANDOFF.md rồi tự xác nhận.
+- Điều đã học: chờ tự điền.
+- Khó khăn/cách xử lý: chờ tự điền.

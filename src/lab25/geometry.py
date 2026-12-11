@@ -12,8 +12,19 @@ def iou(box_a, box_b) -> float:
     - Trả 0.0 nếu một trong hai box là None / rỗng / suy biến (diện tích 0).
     - Kết quả nằm trong [0, 1].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: iou")
+    def valid(box):
+        return (isinstance(box, (list, tuple)) and len(box) == 4
+                and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                        and math.isfinite(v) for v in box)
+                and box[0] < box[2] and box[1] < box[3])
+
+    if not valid(box_a) or not valid(box_b):
+        return 0.0
+    ax1, ay1, ax2, ay2 = box_a
+    bx1, by1, bx2, by2 = box_b
+    intersection = max(0, min(ax2, bx2) - max(ax1, bx1)) * max(0, min(ay2, by2) - max(ay1, by1))
+    union = (ax2 - ax1) * (ay2 - ay1) + (bx2 - bx1) * (by2 - by1) - intersection
+    return intersection / union
 
 
 def box_area_ratio(box) -> float:
@@ -30,8 +41,17 @@ def box_errors(box) -> list[str]:
       * 0 <= xmin < xmax <= 1000 và 0 <= ymin < ymax <= 1000
       * BOX_AREA_MIN < area_ratio < BOX_AREA_MAX
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: box_errors")
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return ["Box must contain exactly four numbers."]
+    if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) for v in box):
+        return ["Box coordinates must be finite numbers, excluding booleans."]
+    x1, y1, x2, y2 = box
+    errors = []
+    if not (0 <= x1 < x2 <= 1000 and 0 <= y1 < y2 <= 1000):
+        errors.append("Box coordinates must be ordered and within 0–1000.")
+    if not BOX_AREA_MIN < box_area_ratio(box) < BOX_AREA_MAX:
+        errors.append("Box area is outside the permitted range.")
+    return errors
 
 
 def prediction_errors(pred: dict) -> list[str]:

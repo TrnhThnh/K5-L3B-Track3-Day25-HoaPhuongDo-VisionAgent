@@ -42,8 +42,34 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    fields = fields if isinstance(fields, dict) else {}
+    decision = normalize_decision(fields.get("decision"))
+    reason = normalize_reason(fields.get("abstain_reason"))
+    rationale = fields.get("rationale")
+    rationale = rationale if isinstance(rationale, str) else ""
+    fixes = []
+    if fields.get("abstain") is True or decision == "ABSTAIN":
+        if decision != "ABSTAIN" or fields.get("abstain") is not True:
+            fixes.append("Synchronized abstain and decision.")
+        if reason not in ABSTAIN_REASONS:
+            fixes.append("Defaulted missing abstention reason to MISSING_EVIDENCE.")
+        if box_norm1000 is not None:
+            fixes.append("Removed evidence box from abstention.")
+        decision, reason, box = "ABSTAIN", reason or "MISSING_EVIDENCE", None
+    else:
+        errors = box_errors(box_norm1000)
+        box = None if errors else [int(round(v)) for v in box_norm1000]
+        # Rounding can move a box across an exclusive area boundary.
+        if decision not in ("APPROVE", "REJECT") or box is None or box_errors(box):
+            decision, reason, box = "ABSTAIN", "MISSING_EVIDENCE", None
+            fixes.append("Invalid decision or evidence box; abstained safely.")
+        else:
+            if fields.get("abstain_reason") is not None:
+                fixes.append("Cleared abstention reason from a non-abstaining decision.")
+            reason = None
+    return {"decision": decision, "abstain": decision == "ABSTAIN", "abstain_reason": reason,
+            "box_norm1000": box, "rationale": rationale,
+            "consistency_fix": " ".join(fixes) or None}
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
