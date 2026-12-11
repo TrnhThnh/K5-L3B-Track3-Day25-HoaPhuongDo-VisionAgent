@@ -11,8 +11,12 @@ PRED_COLOR = (230, 0, 0)
 
 def norm1000_to_pixels(box, img_w: int, img_h: int) -> list[int]:
     """[xmin, ymin, xmax, ymax] 0–1000 -> pixel của ảnh kích thước (img_w, img_h)."""
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: norm1000_to_pixels")
+    x1, y1, x2, y2 = (float(v) for v in box)
+    px1 = max(0, min(img_w, int(round(x1 * img_w / 1000.0))))
+    py1 = max(0, min(img_h, int(round(y1 * img_h / 1000.0))))
+    px2 = max(0, min(img_w, int(round(x2 * img_w / 1000.0))))
+    py2 = max(0, min(img_h, int(round(y2 * img_h / 1000.0))))
+    return [px1, py1, px2, py2]
 
 
 def draw_overlay(image_path, gold_box, pred_box, out_path, caption: str = "") -> Path:
@@ -22,5 +26,36 @@ def draw_overlay(image_path, gold_box, pred_box, out_path, caption: str = "") ->
     - Độ dày nét tỉ lệ với kích thước ảnh (≥ 3 px), có nhãn "GOLD"/"PRED".
     - caption (tuỳ chọn) in ở góc trên trái trên nền đen.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: draw_overlay")
+    with Image.open(image_path) as raw:
+        im = ImageOps.exif_transpose(raw).convert("RGB")
+    w, h = im.size
+    draw = ImageDraw.Draw(im)
+    lw = max(3, int(round(min(w, h) / 150)))
+    font = ImageFont.load_default()
+    pad = max(2, lw // 2)
+
+    for box, color, label in ((gold_box, GOLD_COLOR, "GOLD"), (pred_box, PRED_COLOR, "PRED")):
+        if box is None or len(box) != 4:
+            continue
+        x1, y1, x2, y2 = norm1000_to_pixels(box, w, h)
+        x1, x2 = min(x1, x2), max(x1, x2)
+        y1, y2 = min(y1, y2), max(y1, y2)
+        draw.rectangle([x1, y1, x2, y2], outline=color, width=lw)
+        tb = draw.textbbox((0, 0), label, font=font)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        ty = y1 - th - 2 * pad if y1 - th - 2 * pad >= 0 else min(h - th - 2 * pad, y1 + lw)
+        tx = max(0, min(w - tw - 2 * pad, x1))
+        draw.rectangle([tx, ty, tx + tw + 2 * pad, ty + th + 2 * pad], fill=color)
+        draw.text((tx + pad, ty + pad), label, fill=(255, 255, 255), font=font)
+
+    if caption:
+        tb = draw.textbbox((0, 0), caption, font=font)
+        tw, th = tb[2] - tb[0], tb[3] - tb[1]
+        cpad = 4
+        draw.rectangle([0, 0, min(w, tw + 2 * cpad), min(h, th + 2 * cpad)], fill=(0, 0, 0))
+        draw.text((cpad, cpad), caption, fill=(255, 255, 255), font=font)
+
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    im.save(out, format="PNG")
+    return out

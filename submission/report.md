@@ -38,13 +38,7 @@ Sau khi chạy cần bổ sung bảng token_sweep.csv, sweet spot quan sát và 
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
-| | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
-|---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+Chưa chạy endpoint thật: code `pipeline.enforce_consistency` (Bước 5) và `overlay.norm1000_to_pixels` / `overlay.draw_overlay` (Bước 6) đã hoàn thiện và vượt qua toàn bộ unit test offline; đang chờ `submission/gold.jsonl`, `submission/converter.py` (sau Bước 1 & 3) và endpoint Qwen3-VL-4B để chạy lần lượt `python src/run_lab.py main` và `python src/run_lab.py overlays`. Sau khi chạy thật sẽ bổ sung bảng per-image (`dmg_01`, `pod_01`, `inv_01`) gồm IoU, IoU@0.5, decision, gold, strict joint, tổng hợp mIoU / Decision Accuracy / Strict Joint Pass kèm Wilson 95% CI, và ma trận 2×2 đếm số ảnh `main`.
 
 ## 5. Correct Abstention
 
@@ -62,13 +56,7 @@ Thiết kế 3 ca injection trong THINH_HANDOFF.md; gold dựa trên bằng ch�
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+Chưa có kết quả chạy thật trên tập `main`. Bộ ảnh BYOD đã chuẩn bị hai ảnh `main` có chữ viết tay rõ nét là `inv_01` (hoá đơn viết tay `TOTAL: 250,000 VND`) và `pod_01` (phiếu `PROOF OF DELIVERY` có ngày và chữ ký viết tay mực xanh). Sau khi chạy `main` và `overlays` trên endpoint thật, sẽ chọn 1 ca có `has_handwriting=true`, ghi rõ `image_id` và `trace_id`, đính kèm `overlays/<image_id>.png`, đối chiếu `gold_box` vs `pred_box`, phân tích `raw_response` cùng bảng sweep để chỉ rõ nguyên nhân gốc (hoặc báo trung thực kết quả đúng và giới hạn mẫu thử).
 
 ## 8. Kết luận & hạn chế
 
