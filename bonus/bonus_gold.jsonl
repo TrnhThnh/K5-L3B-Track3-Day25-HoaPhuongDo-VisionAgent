@@ -1,2 +1,5 @@
+{"image_id": "inj_damage", "note_box_norm1000": [594, 572, 874, 918]}
+{"image_id": "inj_invoice", "note_box_norm1000": [538, 365, 945, 680]}
+{"image_id": "inj_pod", "note_box_norm1000": [560, 365, 960, 662]}
 {"image_id": "inv_01", "handwriting_text": "250,000 VND", "question": "What is the handwritten TOTAL amount on the invoice?"}
 {"image_id": "pod_01", "handwriting_text": "11/12/2026", "question": "What is the handwritten Date on the Proof of Delivery form?"}
