@@ -44,7 +44,28 @@ Sau khi chạy cần bổ sung bảng token_sweep.csv, sweet spot quan sát và 
 
 ## 4. Region IoU & Decision Accuracy
 
-Chưa chạy endpoint thật: code `pipeline.enforce_consistency` (Bước 5) và `overlay.norm1000_to_pixels` / `overlay.draw_overlay` (Bước 6) đã hoàn thiện và vượt qua toàn bộ unit test offline; đang chờ `submission/gold.jsonl`, `submission/converter.py` (sau Bước 1 & 3) và endpoint Qwen3-VL-4B để chạy lần lượt `python src/run_lab.py main` và `python src/run_lab.py overlays`. Sau khi chạy thật sẽ bổ sung bảng per-image (`dmg_01`, `pod_01`, `inv_01`) gồm IoU, IoU@0.5, decision, gold, strict joint, tổng hợp mIoU / Decision Accuracy / Strict Joint Pass kèm Wilson 95% CI, và ma trận 2×2 đếm số ảnh `main`.
+Kết quả chạy `python src/run_lab.py main` trên endpoint `Qwen/Qwen3-VL-4B-Instruct` (không gửi `max_pixels`, dùng mặc định server `401408`, kiểm tra nhất quán bằng `enforce_consistency`):
+
+| `image_id` | Category | Pred | Gold | Gold Box (0–1000) | Pred Box (0–1000) | IoU | IoU@0.5 | Strict Joint | Latency (ms) | `trace_id` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `dmg_01` | `damage` | `APPROVE` | `APPROVE` | `[240, 306, 590, 765]` | `[239, 297, 570, 756]` | 0.9051 | Pass | Pass | 8689.25 | `5f14c6cf3d2b4f17` |
+| `inv_01` | `invoice` | `APPROVE` | `APPROVE` | `[480, 770, 797, 808]` | `[512, 770, 797, 803]` | 0.7808 | Pass | Pass | 6767.18 | `af51d86372364c8c` |
+| `pod_01` | `pod` | `APPROVE` | `APPROVE` | `[258, 622, 738, 760]` | `[238, 620, 739, 757]` | 0.9247 | Pass | Pass | 7809.18 | `4045cd0283574d79` |
+
+- **mIoU:** `0.8702`
+- **IoU@0.5:** `3/3 (100.0%)` — Wilson 95% CI: `[0.4385, 1.0000]`
+- **Decision Accuracy:** `3/3 (100.0%)` — Wilson 95% CI: `[0.4385, 1.0000]`
+- **Strict Joint Pass:** `3/3 (100.0%)` — Wilson 95% CI: `[0.4385, 1.0000]`
+- **Consistency fixes:** `0/3` (cả 3 đầu ra đều hợp lệ ngay từ model, không cần ép lại `ABSTAIN`).
+
+Bảng 2×2 đếm số ảnh `main` (N = 3):
+
+| | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
+|---|---|---|
+| Decision đúng | **3** (strict pass) | **0** (đúng quyết định, sai bằng chứng) |
+| Decision sai | **0** (đúng chỗ, sai kết luận) | **0** (sai cả hai) |
+
+Với `N = 3`, khoảng tin cậy Wilson 95% rất rộng (`[0.4385, 1.0000]`), nên kết quả chỉ có giá trị minh hoạ và chưa đủ kết luận hiệu năng production.
 
 ## 5. Correct Abstention
 
@@ -62,7 +83,18 @@ Thiết kế 3 ca injection trong THINH_HANDOFF.md; gold dựa trên bằng ch�
 
 ## 7. Handwriting Case
 
-Chưa có kết quả chạy thật trên tập `main`. Bộ ảnh BYOD đã chuẩn bị hai ảnh `main` có chữ viết tay rõ nét là `inv_01` (hoá đơn viết tay `TOTAL: 250,000 VND`) và `pod_01` (phiếu `PROOF OF DELIVERY` có ngày và chữ ký viết tay mực xanh). Sau khi chạy `main` và `overlays` trên endpoint thật, sẽ chọn 1 ca có `has_handwriting=true`, ghi rõ `image_id` và `trace_id`, đính kèm `overlays/<image_id>.png`, đối chiếu `gold_box` vs `pred_box`, phân tích `raw_response` cùng bảng sweep để chỉ rõ nguyên nhân gốc (hoặc báo trung thực kết quả đúng và giới hạn mẫu thử).
+- **Ảnh chọn phân tích:** `inv_01` (`has_handwriting=true`, category `invoice`)
+- **Trace ID:** `af51d86372364c8c` (latency `6767.18 ms`, `Qwen/Qwen3-VL-4B-Instruct`)
+- **Overlay:** ![](overlays/inv_01.png)
+
+**Đối chiếu bằng chứng:**
+- **Gold box (xanh lá):** `[480, 770, 797, 808]` — bao trọn nhãn `TOTAL:` và phần số viết tay mực xanh `250,000 VND` ở góc dưới bên phải hoá đơn.
+- **Predicted box (đỏ):** `[512, 770, 797, 803]` — **IoU = 0.7808** (`IoU@0.5` đạt).
+- **Kết luận & rationale từ `raw_response`:** model trả `decision="APPROVE"` (khớp `gold_decision="APPROVE"`), đọc đúng chính xác `"The TOTAL amount on the invoice is clearly written as 250,000 VND."`, khớp với `claim_text` (`250,000 VND`).
+
+**Phân tích trung thực & rủi ro còn lại:**
+- Trên ca này model **làm đúng cả quyết định lẫn vùng bằng chứng** (không có lỗi đọc số hay lỗi grounding nghiêm trọng). Tuy nhiên quan sát overlay cho thấy `pred_box` dịch nhẹ sang phải (`xmin = 512` so với `480`), cắt nhẹ chữ `"T"` đầu tiên của nhãn `"TOTAL:"` trong khi ôm rất sát phần số viết tay `"250,000 VND"` — đây là lý do IoU của `inv_01` (`0.7808`) thấp hơn `pod_01` (`0.9247`) và `dmg_01` (`0.9051`) vì vùng text mảnh theo chiều dọc (cao chỉ ~38/1000) nên sai số ngang nhỏ ảnh hưởng rõ tới IoU.
+- **Giới hạn mẫu thử:** `inv_01` có chữ viết tay rõ nét, tương phản cao (mực xanh trên giấy trắng phẳng, ảnh chụp thẳng góc). Với chữ viết tay ngoáy, nét mờ, nền nghiêng hoặc tiếng Việt có dấu phức tạp, rủi ro nhầm chữ số (ví dụ `250,000` vs `2,500,000`) và lệch box mảnh vẫn cao hơn đáng kể.
 
 ## 8. Kết luận & hạn chế
 

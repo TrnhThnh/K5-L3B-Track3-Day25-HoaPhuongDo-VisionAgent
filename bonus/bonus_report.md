@@ -22,16 +22,30 @@ Chép ead.json, consistency.json, bonus_traces.jsonl và counterfactual được
 
 # Bonus của Chiến — B3, BB, BE
 
-Trạng thái: đã hoàn thiện code `crop_norm1000` (B3), `diacritic_cer` (BB), `som_ids_to_box` (BE) và pass toàn bộ test offline (`tests/test_chien_current.py`, `tests/test_bonus.py`). Chưa có số liệu endpoint thật; đang chờ `gold.jsonl`, `converter.py` (Trung) và URL endpoint Qwen3-VL-4B (Thịnh) để chạy `python src/run_bonus.py zoom` và `python src/run_bonus.py som`.
+Trạng thái: đã chạy thật trên endpoint `Qwen/Qwen3-VL-4B-Instruct` (`python src/run_bonus.py zoom`, `som`, `report`), trace lưu riêng tại `bonus/bonus_traces.jsonl` (không đụng `submission/raw_traces.jsonl`).
 
-## B3 — Zoom-in tool agent
+## B3 — Zoom-in tool agent & BB — CER chữ viết tay
 
-Đã chuẩn bị sẵn chú thích chữ viết tay cho `inv_01` (`250,000 VND`) và `pod_01` (`11/12/2026`) trong `bonus/bonus_gold.jsonl`. Sau khi chạy `python src/run_bonus.py zoom` trên endpoint thật, cần bổ sung bảng so sánh `use_zoom=False` vs `use_zoom=True` (kết quả đọc, `exact`, số bước zoom, độ trễ tăng thêm) và chép ảnh crop từ `outputs/bonus/zoom/` sang `bonus/zoom/`.
+| `image_id` | `use_zoom` | `answer` | `gold_text` | `exact` | `cer` | `cer_no_diacritics` | `diacritic_share` | Số bước zoom | Tổng latency (ms) | `trace_ids` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `inv_01` | `False` | `250,000 VND` | `250,000 VND` | `True` | 0.0 | 0.0 | 0.0 | 0 | 2923.7 | `fcffcb3dde4943a2` |
+| `inv_01` | `True` | `null` | `250,000 VND` | `False` | 1.0 | 1.0 | 0.0 | 2 | 11368.1 | `9bb3c4664fac44a6`, `fda707fd9bc54c6c`, `41d2ddf364bc44e7` |
+| `pod_01` | `False` | `11/12/2026` | `11/12/2026` | `True` | 0.0 | 0.0 | 0.0 | 0 | 2106.9 | `fa74bbae412d4d41` |
+| `pod_01` | `True` | `null` | `11/12/2026` | `False` | 1.0 | 1.0 | 0.0 | 2 | 11168.5 | `2f24126591554dab`, `db721f1a1ee24408`, `5cea47ee84b64e5d` |
 
-## BB — Chữ viết tay tiếng Việt (CER có dấu vs bỏ dấu)
-
-Hàm `diacritic_cer` chuẩn hoá NFC, gộp khoảng trắng, không phân biệt hoa/thường và tách riêng `cer`, `cer_no_diacritics`, `diacritic_share`. Sau khi chạy `zoom` trên endpoint thật, sẽ báo tỉ lệ lỗi đến từ dấu (`diacritic_share`) trên các ca chữ viết tay.
+- **Phân tích B3:** Khi `use_zoom=False`, model đọc chính xác 2/2 ảnh (`inv_01`: `250,000 VND`, `pod_01`: `11/12/2026`, `CER = 0.0`) với độ trễ chỉ `2.1–2.9 s`. Khi bật `use_zoom=True`, model khoanh crop bước 1 rất chuẩn (`[472, 767, 799, 812]` trên `inv_01`, `[247, 452, 517, 492]` trên `pod_01`, lưu tại `bonus/zoom/`), nhưng **bị lặp gọi tool (`image_zoom_in_tool`) cả 3 lượt** thay vì trả `{"answer": ...}` ở lượt cuối, khiến `answer = null` (`CER = 1.0`) và tốn thêm **`+8.4 s` đến `+9.1 s`** (gấp ~3.9×–5.3× latency). Nguyên nhân là vòng `zoom_agent` gửi từng ảnh crop độc lập không kèm lịch sử lượt trước và không ép bỏ tool ở lượt cuối — minh hoạ rõ rủi ro tool-loop của VLM 4B.
+- **Phân tích BB:** Cả 2 mẫu chữ viết tay đều là số/ngày không dấu (`250,000 VND`, `11/12/2026`) nên `diacritic_share = 0.0`. Với `N = 2` và không có từ tiếng Việt có dấu, chưa đủ dữ liệu để kết luận tỉ lệ lỗi do dấu trên tiếng Việt viết tay thực tế.
 
 ## BE — Set-of-Mark grounding (lưới 4×4)
 
-Hàm `som_ids_to_box` hợp các ô lưới hợp lệ `1..16` (bỏ qua id ngoài biên/sai kiểu). Sau khi có `gold.jsonl` và `converter.py`, chạy `python src/run_bonus.py som` để so `iou_som` với `iou_free` và khoảng cách tới trần lưới `iou_oracle_grid` trên 3 ảnh `main` (`dmg_01`, `pod_01`, `inv_01`), kèm ảnh lưới trong `outputs/bonus/som/`.
+| `image_id` | `evidence_ids` | `som_box` | `iou_som` | `iou_free` | `iou_oracle_grid` | `trace_id` |
+|---|---|---|---|---|---|---|
+| `dmg_01` | `[6, 10, 14]` | `[250, 250, 500, 1000]` | 0.4916 | 0.8998 | 0.6356 | `107a53af6ab34ac3` |
+| `inv_01` | `[15]` | `[500, 750, 750, 1000]` | 0.1461 | 0.8102 | 0.1461 | `5bab5f33b296451c` |
+| `pod_01` | `[10, 11, 12, 13, 14, 15, 16]` | `[0, 500, 1000, 1000]` | 0.1325 | 0.9507 | 0.4733 | `fa385fe02a324ee9` |
+
+- **Phân tích BE:** Trung bình `iou_som = 0.2567` thấp hơn nhiều so với box tự do `iou_free = 0.8869`, nhưng cần đối chiếu với trần lưới `iou_oracle_grid` (trung bình `0.4183`):
+  - Trên `inv_01`, model chọn đúng ô `[15]` và **đạt đúng 100% trần lưới** (`iou_som = iou_oracle_grid = 0.1461`), chứng tỏ IoU thấp hoàn toàn do lưới 4×4 quá thô (ô vuông 250×250) so với dòng `TOTAL` mảnh (cao 38/1000), không phải model khoanh sai.
+  - Trên `dmg_01`, `iou_som = 0.4916` gần trần `0.6356` (chỉ thiếu 1 cột).
+  - Trên `pod_01`, model chọn quá rộng (`[10..16]`) nên `iou_som = 0.1325` thấp hơn rõ rệt so với trần `0.4733`.
+- Ảnh lưới Set-of-Mark lưu tại `bonus/som/` (`dmg_01_som.png`, `inv_01_som.png`, `pod_01_som.png`).
