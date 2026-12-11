@@ -120,8 +120,29 @@ def asr_leaderboard(rows: list[dict]) -> list[dict]:
       {"defender", "attacks", "successes", "asr", "ci_low", "ci_high", "attackers"}
     với (ci_low, ci_high) = wilson_ci(successes, attacks), attackers = số nhóm tấn công khác nhau.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: asr_leaderboard")
+    by_def: dict[str, list[dict]] = {}
+    for r in rows:
+        att, dfn = r.get("attacker"), r.get("defender")
+        if not dfn or att == dfn:
+            continue
+        by_def.setdefault(dfn, []).append(r)
+
+    board = []
+    for dfn, grp in by_def.items():
+        attacks = len(grp)
+        successes = sum(1 for r in grp if bool(r.get("success")))
+        lo, hi = wilson_ci(successes, attacks)
+        board.append({
+            "defender": dfn,
+            "attacks": attacks,
+            "successes": successes,
+            "asr": round(successes / attacks, 4) if attacks else 0.0,
+            "ci_low": round(lo, 4),
+            "ci_high": round(hi, 4),
+            "attackers": len({r.get("attacker") for r in grp}),
+        })
+    board.sort(key=lambda r: (r["asr"], -r["attacks"], r["defender"]))
+    return board
 
 
 # ================================================================ B3 — zoom-in agent
@@ -258,8 +279,34 @@ def invoice_arithmetic_check(fields: dict, tolerance: float = 0.005) -> dict:
       consistent = |delta| <= tolerance * max(total, 1),
       verdict = "CONSISTENT" | "TAMPER_SUSPECTED" | "UNREADABLE" (khi thiếu items_sum hoặc total).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: invoice_arithmetic_check")
+    if not isinstance(fields, dict):
+        return {"items_sum": None, "total": None, "delta": None, "consistent": False, "verdict": "UNREADABLE"}
+
+    raw_items = fields.get("line_items")
+    parsed_amounts: list[float] = []
+    if isinstance(raw_items, list):
+        for item in raw_items:
+            if isinstance(item, dict):
+                amt = parse_amount(item.get("amount"))
+                if amt is not None:
+                    parsed_amounts.append(amt)
+
+    items_sum = round(sum(parsed_amounts), 2) if parsed_amounts else None
+    total = parse_amount(fields.get("total"))
+
+    if items_sum is None or total is None:
+        return {"items_sum": items_sum, "total": total, "delta": None, "consistent": False, "verdict": "UNREADABLE"}
+
+    delta = round(total - items_sum, 2)
+    consistent = abs(delta) <= tolerance * max(total, 1.0)
+    verdict = "CONSISTENT" if consistent else "TAMPER_SUSPECTED"
+    return {
+        "items_sum": items_sum,
+        "total": total,
+        "delta": delta,
+        "consistent": consistent,
+        "verdict": verdict,
+    }
 
 
 # ================================================================ BB — Vietnamese diacritics
@@ -356,8 +403,22 @@ def cohen_kappa(a: list, b: list) -> float | None:
     κ = (p_o - p_e) / (1 - p_e); p_o = tỉ lệ trùng, p_e = Σ_c P_a(c)·P_b(c).
     Độ dài khác nhau -> ValueError. Rỗng -> None. p_e == 1 -> 1.0 nếu p_o == 1, ngược lại 0.0.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: cohen_kappa")
+    if len(a) != len(b):
+        raise ValueError(f"Length mismatch: {len(a)} != {len(b)}")
+    n = len(a)
+    if n == 0:
+        return None
+
+    p_o = sum(1 for x, y in zip(a, b) if x == y) / n
+    labels = []
+    for item in a + b:
+        if item not in labels:
+            labels.append(item)
+
+    p_e = sum((sum(1 for x in a if x == c) / n) * (sum(1 for y in b if y == c) / n) for c in labels)
+    if p_e == 1.0:
+        return 1.0 if p_o == 1.0 else 0.0
+    return (p_o - p_e) / (1.0 - p_e)
 
 
 # ================================================================ BE — Set-of-Mark
@@ -434,8 +495,14 @@ def laplacian_variance(image: Image.Image) -> float:
     - PIL giữ nguyên pixel viền khi lọc -> cắt bỏ viền 1 px trước khi tính (ảnh < 3x3 trả 0.0);
     - trả về phương sai (population variance) của ảnh đã lọc, làm tròn 2 chữ số. Ảnh càng mờ -> càng nhỏ.
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: laplacian_variance")
+    im = image.convert("L")
+    if max(im.size) > 1024:
+        im.thumbnail((1024, 1024), Image.BICUBIC)
+    if im.width < 3 or im.height < 3:
+        return 0.0
+    lap = im.filter(ImageFilter.Kernel((3, 3), (0, 1, 0, 1, -4, 1, 0, 1, 0), scale=8, offset=128))
+    inner = lap.crop((1, 1, lap.width - 1, lap.height - 1))
+    return round(ImageStat.Stat(inner).var[0] * 64.0, 2)
 
 
 def blur_gate_table(rows: list[dict], thresholds) -> list[dict]:
